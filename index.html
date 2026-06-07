@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mara Badges Book 🎖️ Interactive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kidBlue: '#42A5F5',
+                        kidYellow: '#FFCA28',
+                        kidGreen: '#66BB6A',
+                        kidPink: '#F06292',
+                        kidOrange: '#FF9800'
+                    },
+                    fontFamily: {
+                        comic: ['"Comic Sans MS"', 'cursive', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow-sm { text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+            .rounded-kid { border-radius: 1.5rem; }
+            .badge-done { @apply bg-green-100 border-green-500 opacity-90; }
+            .badge-done h4 { @apply text-green-700; }
+            .check-mark { @apply absolute -top-2 -right-2 bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-xl font-bold; }
+        }
+    </style>
+</head>
+<body class="bg-kidYellow/10 font-comic">
+
+    <!-- Header -->
+    <header class="bg-kidBlue text-white py-6 px-4 shadow-lg relative">
+        <div class="container mx-auto text-center">
+            <h1 class="text-[clamp(2rem,5vw,4rem)] font-bold text-shadow-sm flex items-center justify-center gap-3">
+                <i class="fa fa-star text-kidYellow"></i> Mara Badges Book <i class="fa fa-star text-kidYellow"></i>
+            </h1>
+            <p class="text-lg mt-2">Fun Quests → Earn Badges → Share Your Hero Status! 🦸‍♀️🦸‍♂️</p>
+
+            <!-- Profile Button -->
+            <button onclick="openProfile()" class="absolute top-4 right-4 bg-white text-kidBlue px-4 py-2 rounded-full shadow-md hover:scale-105 transition flex items-center gap-2">
+                <i class="fa fa-user-circle"></i> <span class="hidden sm:inline">My Profile</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <section class="bg-white shadow-md py-4 px-4">
+        <div class="container mx-auto max-w-4xl">
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="font-bold text-lg">🏅 Your Progress: <span id="progress-count">0 / 24</span> Badges</h3>
+                <span id="percent" class="font-bold text-kidBlue">0%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-6 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-kidGreen to-kidBlue h-6 rounded-full transition-all duration-500 w-0"></div>
+            </div>
+            <div class="mt-3 text-center">
+                <button onclick="generateShareLink()" class="bg-kidPink hover:bg-kidPink/90 text-white px-6 py-2 rounded-full font-bold shadow-md transform hover:scale-105 transition-all">
+                    <i class="fa fa-share-alt mr-2"></i> Generate Share Link
+                </button>
+                <input type="text" id="share-link" class="hidden mt-2 w-full p-2 border-2 border-kidPink rounded-lg text-center" readonly>
+                <button id="copy-btn" onclick="copyLink()" class="hidden mt-2 bg-kidGreen text-white px-4 py-1 rounded-lg">📋 Copy Link</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-10">
+
+        <!-- Age Group Selection -->
+        <section class="mb-16" id="home">
+            <h2 class="text-3xl font-bold text-center text-gray-700 mb-8">✨ Choose Your Age Group ✨</h2>
+            <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <!-- 4-6 Years -->
+                <a href="#age4-6" class="group bg-kidGreen hover:bg-kidGreen/90 text-white p-8 rounded-kid shadow-xl transform hover:scale-105 transition-all text-center">
+                    <div class="text-6xl mb-4">👶</div>
+                    <h3 class="text-2xl font-bold mb-2">Ages 4–6</h3>
+                    <p class="text-white/90">Little Explorers</p>
+                </a>
+
+                <!-- 7-9 Years -->
+                <a href="#age7-9" class="group bg-kidPink hover:bg-kidPink/90 text-white p-8 rounded-kid shadow-xl transform hover:scale-105 transition-all text-center">
+                    <div class="text-6xl mb-4">🧒</div>
+                    <h3 class="text-2xl font-bold mb-2">Ages 7–9</h3>
+                    <p class="text-white/90">Adventure Seekers</p>
+                </a>
+
+                <!-- 10-12 Years -->
+                <a href="#age10-12" class="group bg-kidOrange hover:bg-kidOrange/90 text-white p-8 rounded-kid shadow-xl transform hover:scale-105 transition-all text-center">
+                    <div class="text-6xl mb-4">🧑</div>
+                    <h3 class="text-2xl font-bold mb-2">Ages 10–12</h3>
+                    <p class="text-white/90">Mission Masters</p>
+                </a>
+            </div>
+        </section>
+
+
+        <!-- ============================================== -->
+        <!-- 🟢 AGES 4–6 YEARS OLD -->
+        <!-- ============================================== -->
+        <section id="age4-6" class="mb-20 scroll-mt-20">
+            <div class="bg-white rounded-kid shadow-lg p-6 border-4 border-kidGreen">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-kidGreen flex items-center gap-3">
+                        <i class="fa fa-paw"></i> Mara's Little Explorers (4–6)
+                    </h2>
+                    <a href="#home" class="text-sm text-kidGreen hover:underline">← Back</a>
+                </div>
+                <p class="mb-6 text-gray-600 text-lg">Click a badge when you finish the quest! 🎖️</p>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" data-age="4-6">
+                    
+                    <!-- BADGE ITEM -->
+                    <div class="badge-item border-2 border-kidGreen/30 rounded-xl p-5 bg-kidGreen/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="1" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🧹</span>
+                            <h4 class="text-xl font-bold">Tidy Hero Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Put away all your toys after playing.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidGreen/20 px-3 py-1 rounded-full">🟢 Very Easy</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidGreen/30 rounded-xl p-5 bg-kidGreen/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="2" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🍎</span>
+                            <h4 class="text-xl font-bold">Healthy Eater Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Eat all your fruit or vegetables at a meal.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidGreen/20 px-3 py-1 rounded-full">🟢 Very Easy</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidGreen/30 rounded-xl p-5 bg-kidGreen/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="3" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">💤</span>
+                            <h4 class="text-xl font-bold">Sleepy Star Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Go to bed on time and sleep all night in your own bed.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidGreen/20 px-3 py-1 rounded-full">🟢 Very Easy</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidGreen/30 rounded-xl p-5 bg-kidGreen/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="4" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🤝</span>
+                            <h4 class="text-xl font-bold">Kind Friend Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Share a toy or help a friend/family member today.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidGreen/20 px-3 py-1 rounded-full">🟢 Very Easy</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidGreen/30 rounded-xl p-5 bg-kidGreen/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="5" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🖌️</span>
+                            <h4 class="text-xl font-bold">Little Artist Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Draw a picture and show it to someone you love.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidGreen/20 px-3 py-1 rounded-full">🟢 Very Easy</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidGreen/30 rounded-xl p-5 bg-kidGreen/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="6" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🚶‍♂️</span>
+                            <h4 class="text-xl font-bold">Active Kid Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Run, jump or play outside for 15 minutes.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidGreen/20 px-3 py-1 rounded-full">🟢 Very Easy</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ============================================== -->
+        <!-- 🌸 AGES 7–9 YEARS OLD -->
+        <!-- ============================================== -->
+        <section id="age7-9" class="mb-20 scroll-mt-20">
+            <div class="bg-white rounded-kid shadow-lg p-6 border-4 border-kidPink">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-kidPink flex items-center gap-3">
+                        <i class="fa fa-compass"></i> Mara's Adventure Seekers (7–9)
+                    </h2>
+                    <a href="#home" class="text-sm text-kidPink hover:underline">← Back</a>
+                </div>
+                <p class="mb-6 text-gray-600 text-lg">Click a badge when you finish the quest! 🎖️</p>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" data-age="7-9">
+
+                    <div class="badge-item border-2 border-kidPink/30 rounded-xl p-5 bg-kidPink/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="7" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">📚</span>
+                            <h4 class="text-xl font-bold">Book Worm Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Read a whole book or 3 chapters of a bigger book by yourself.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidPink/20 px-3 py-1 rounded-full">🟡 Medium</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidPink/30 rounded-xl p-5 bg-kidPink/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="8" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🍳</span>
+                            <h4 class="text-xl font-bold">Little Chef Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Help cook or prepare a meal (wash veg, stir or set the table).</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidPink/20 px-3 py-1 rounded-full">🟡 Medium</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidPink/30 rounded-xl p-5 bg-kidPink/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="9" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🌿</span>
+                            <h4 class="text-xl font-bold">Nature Hero Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Plant a seed, water a plant or collect 5 different leaves/stones.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidPink/20 px-3 py-1 rounded-full">🟡 Medium</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidPink/30 rounded-xl p-5 bg-kidPink/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="10" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">💪</span>
+                            <h4 class="text-xl font-bold">Strong Body Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Do 10 jumping jacks, 5 star jumps and run around the garden 3 times.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidPink/20 px-3 py-1 rounded-full">🟡 Medium</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidPink/30 rounded-xl p-5 bg-kidPink/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="11" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🗣️</span>
+                            <h4 class="text-xl font-bold">Confident Speaker Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Tell a short story or show-and-tell to your family clearly and loudly.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidPink/20 px-3 py-1 rounded-full">🟡 Medium</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidPink/30 rounded-xl p-5 bg-kidPink/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="12" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🤲</span>
+                            <h4 class="text-xl font-bold">Helpful Hero Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Do 3 extra chores around the house without being asked.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidPink/20 px-3 py-1 rounded-full">🟡 Medium</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ============================================== -->
+        <!-- 🟠 AGES 10–12 YEARS OLD -->
+        <!-- ============================================== -->
+        <section id="age10-12" class="mb-20 scroll-mt-20">
+            <div class="bg-white rounded-kid shadow-lg p-6 border-4 border-kidOrange">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-kidOrange flex items-center gap-3">
+                        <i class="fa fa-rocket"></i> Mara's Mission Masters (10–12)
+                    </h2>
+                    <a href="#home" class="text-sm text-kidOrange hover:underline">← Back</a>
+                </div>
+                <p class="mb-6 text-gray-600 text-lg">Click a badge when you finish the quest! 🎖️</p>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" data-age="10-12">
+
+                    <div class="badge-item border-2 border-kidOrange/30 rounded-xl p-5 bg-kidOrange/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="13" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🧠</span>
+                            <h4 class="text-xl font-bold">Problem Solver Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Build something from recycled materials OR solve a puzzle OR learn a new game.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidOrange/20 px-3 py-1 rounded-full">🔴 Challenge</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidOrange/30 rounded-xl p-5 bg-kidOrange/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="14" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">👨‍🏫</span>
+                            <h4 class="text-xl font-bold">Teacher Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Teach a younger sibling or friend how to do something you are good at.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidOrange/20 px-3 py-1 rounded-full">🔴 Challenge</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidOrange/30 rounded-xl p-5 bg-kidOrange/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="15" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">♻️</span>
+                            <h4 class="text-xl font-bold">Eco Warrior Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Reduce waste for 1 day OR pick up litter OR save water/energy at home.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidOrange/20 px-3 py-1 rounded-full">🔴 Challenge</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidOrange/30 rounded-xl p-5 bg-kidOrange/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="16" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🏃‍♀️</span>
+                            <h4 class="text-xl font-bold">Endurance Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Walk/run 1km, swim 10 laps OR learn a new sport skill.</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidOrange/20 px-3 py-1 rounded-full">🔴 Challenge</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidOrange/30 rounded-xl p-5 bg-kidOrange/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="17" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">✍️</span>
+                            <h4 class="text-xl font-bold">Story Creator Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Write a short story, poem or comic strip (at least 5 sentences / 4 panels).</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidOrange/20 px-3 py-1 rounded-full">🔴 Challenge</span>
+                        </div>
+                    </div>
+
+                    <div class="badge-item border-2 border-kidOrange/30 rounded-xl p-5 bg-kidOrange/5 hover:shadow-lg transition-all cursor-pointer relative" data-id="18" onclick="toggleBadge(this)">
+                        <div class="check-mark hidden"><i class="fa fa-check"></i></div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-4xl">🏅</span>
+                            <h4 class="text-xl font-bold">Community Hero Badge</h4>
+                        </div>
+                        <p class="mb-3"><strong>Quest:</strong> Help someone outside your family (neighbor, friend, pet or charity).</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="bg-kidOrange/20 px-3 py-1 rounded-full">🔴 Challenge</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- PROFILE MODAL -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-kid p-8 max-w-md w-full shadow-2xl transform scale-95 transition-all">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-kidBlue mb-4">👤 My Hero Profile</h2>
+                <div class="text-7xl mb-4">🧑‍🎤</div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block font-bold mb-2 text-gray-700">Your Name:</label>
+                <input type="text" id="child-name" class="w-full p-3 border-2 border-kidBlue rounded-lg text-lg" placeholder="Enter your hero name..." oninput="saveProfile()">
+            </div>
+
+            <div class="mb-6">
+                <label class="block font-bold mb-2 text-gray-700">Your Title:</label>
+                <p id="hero-title" class="text-xl font-bold text-kidPink text-center bg-kidPink/10 py-3 rounded-lg">Little Explorer</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="clearAllProgress()" class="bg-red-500 hover:bg-red-600 text-white py-3 rounded-lg font-bold">Reset All</button>
+                <button onclick="closeProfile()" class="bg-kidGreen hover:bg-kidGreen/90 text-white py-3 rounded-lg font-bold">Close</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 px-4 text-center">
+        <p class="text-lg">🎖️ Mara Badges Book – Learn, Play, Grow 🎖️</p>
+        <p class="text-sm text-gray-400 mt-2">Interactive Version • For ages 4–12</p>
+    </footer>
+
+
+    <!-- SCRIPTS -->
+    <script>
+        let completedBadges = [];
+        let totalBadges = 18; // total number of badges
+
+        // Load saved data when page opens
+        window.onload = function() {
+            loadProgress();
+            updateProgressUI();
+            loadProfile();
+
+            // Check if we are loading from a shared link
+            checkSharedLink();
+        };
+
+        // Toggle badge complete/incomplete
+        function toggleBadge(element) {
+            const badgeId = element.dataset.id;
+
+            if (element.classList.contains('badge-done')) {
+                // UNDO
+                element.classList.remove('badge-done');
+                element.querySelector('.check-mark').classList.add('hidden');
+                completedBadges = completedBadges.filter(id => id !== badgeId);
+            } else {
+                // COMPLETE
+                element.classList.add('badge-done');
+                element.querySelector('.check-mark').classList.remove('hidden');
+                completedBadges.push(badgeId);
+
+                // 🎉 CONFETTI when 100% complete
+                if (completedBadges.length === totalBadges) {
+                    celebrateAllDone();
+                } else {
+                    // Small pop for single badge
+                    confetti({ particleCount: 50, spread: 50, colors: ['#42A5F5','#66BB6A','#FFCA28','#F06292','#FF9800'] });
+                }
+            }
+
+            saveProgress();
+            updateProgressUI();
+        }
+
+        // Update progress bar & counter
+        function updateProgressUI() {
+            const percent = Math.round((completedBadges.length / totalBadges) * 100);
+            document.getElementById('progress-count').textContent = `${completedBadges.length} / ${totalBadges}`;
+            document.getElementById('percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            // Update Hero Title based on progress
+            let title = "Beginner Hero 🐣";
+            if (percent >= 25) title = "Explorer 🔍";
+            if (percent >= 50) title = "Adventurer ⚔️";
+            if (percent >= 75) title = "Warrior 🛡️";
+            if (percent >= 100) title = "SUPER HERO 👑";
+            document.getElementById('hero-title').textContent = title;
+        }
+
+        // 🎉 BIG CELEBRATION
+        function celebrateAllDone() {
+            confetti({
+                particleCount: 300,
+                spread: 100,
+                colors: ['#42A5F5','#66BB6A','#FFCA28','#F06292','#FF9800'],
+                origin: { y: 0.6 }
+            });
+            setTimeout(() => {
+                alert(`WOW ${localStorage.getItem('maraName') || 'HERO'}! 🎉\n\nYou completed ALL quests!\nYou are a TRUE MARA CHAMPION! 🏆👑`);
+            }, 600);
+        }
+
+        // --- SAVE / LOAD PROGRESS ---
+        function saveProgress() {
+            localStorage.setItem('maraBadges', JSON.stringify(completedBadges));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('maraBadges');
+            if (saved) {
+                completedBadges = JSON.parse(saved);
+                completedBadges.forEach(id => {
+                    const badge = document.querySelector(`.badge-item[data-id="${id}"]`);
+                    if (badge) {
+                        badge.classList.add('badge-done');
+                        badge.querySelector('.check-mark').classList.remove('hidden');
+                    }
+                });
+            }
+        }
+
+        function clearAllProgress() {
+            if (confirm("⚠️ Are you sure? This will delete ALL your badges and start over!")) {
+                localStorage.removeItem('maraBadges');
+                localStorage.removeItem('maraName');
+                completedBadges = [];
+                location.reload();
+            }
+        }
+
+        // --- PROFILE ---
+        function openProfile() {
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+        function closeProfile() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+        function saveProfile() {
+            const name = document.getElementById('child-name').value;
+            localStorage.setItem('maraName', name);
+        }
+        function loadProfile() {
+            const name = localStorage.getItem('maraName');
+            if (name) {
+                document.getElementById('child-name').value = name;
+            }
+        }
+
+        // --- 🔗 SHARE LINK SYSTEM ---
+        function generateShareLink() {
+            const name = localStorage.getItem('maraName') || "Young Hero";
+            const badges = btoa(JSON.stringify(completedBadges)); // encode data
+            const shareURL = `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(name)}&badges=${badges}`;
+
+            const linkEl = document.getElementById('share-link');
+            const copyBtn = document.getElementById('copy-btn');
+
+            linkEl.value = shareURL;
+            linkEl.classList.remove('hidden');
+            copyBtn.classList.remove('hidden');
+        }
+
+        function copyLink() {
+            const linkEl = document.getElementById('share-link');
+            linkEl.select();
+            document.execCommand('copy');
+            document.getElementById('copy-btn').textContent = "✅ Copied!";
+            setTimeout(() => document.getElementById('copy-btn').textContent = "📋 Copy Link", 2000);
+        }
+
+        function checkSharedLink() {
+            const params = new URLSearchParams(window.location.search);
+            const sharedName = params.get('name');
+            const sharedBadges = params.get('badges');
+
+            if (sharedName && sharedBadges) {
+                try {
+                    completedBadges = JSON.parse(atob(sharedBadges));
+                    localStorage.setItem('maraBadges', JSON.stringify(completedBadges));
+                    localStorage.setItem('maraName', decodeURIComponent(sharedName));
+
+                    alert(`✨ Welcome ${decodeURIComponent(sharedName)}!\n\nYou have loaded your saved progress from a friend!\nLet's keep earning! 🎖️`);
+
+                    // Clean URL
+                    window.history.replaceState({}, document.title, `${window.location.origin}${window.location.pathname}`);
+                    location.reload();
+                } catch (e) {
+                    console.log("Invalid share link");
+                }
+            }
+        }
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+    </script>
+
+</body>
+</html>
